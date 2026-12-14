@@ -4073,6 +4073,10 @@ function realign(db){
   });
 }
 realign(DB); refresh(); runSearch(document.getElementById('searchInput').value);
+// abre sempre em "Por bairro", com o botão marcado igual ao modo ativo
+document.querySelectorAll('#filterPanel .active').forEach(c=>c.classList.remove('active'));
+toggleBlocked(false);
+document.querySelector('.tab[data-mode="bairro"]').click();
 </script>
 
 
