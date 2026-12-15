@@ -3231,7 +3231,11 @@ function runSearch(q){
   } else if(mode === 'sgl'){
     let list = ROUTES;
     if(query){
-      list = ROUTES.filter(r => matchesQuery(r.sgl, query) || matchesQuery(r.rota, query));
+      // a sigla (1ª coluna da planilha) tem prioridade: se bater exatamente, mostra só essas rotas
+      const nq = norm(query), sg = r => norm(String(r.sgl||'').replace(/\s*-\s*[A-Z]{2}$/i,'')), tier = r =>
+        (sg(r)===nq || norm(r.sgl)===nq) ? 0 : norm(r.sgl).startsWith(nq) ? 1 : matchesQuery(r.sgl, query) ? 2 : matchesQuery(r.rota, query) ? 3 : 9;
+      list = ROUTES.filter(r => tier(r) < 9).sort((x,y)=>tier(x)-tier(y));
+      if(list.length && tier(list[0]) === 0) list = list.filter(r => tier(r) === 0);
     }
     resultsTitle.textContent = query ? `Rotas para "${q}"` : 'Todas as rotas';
     resultsCount.textContent = `${list.length} encontrada(s)`;
